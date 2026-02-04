@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Психотип личности и доход</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;800&display=swap');
+        body { font-family: 'Manrope', sans-serif; background-color: #0a0a0c; color: #ffffff; }
+        .gold-gradient-text { background: linear-gradient(90deg, #d4af37, #fcf6ba, #d4af37); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .btn-primary { background: linear-gradient(90deg, #b8860b, #e6b800); color: #000; transition: all 0.3s; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-primary:hover { transform: scale(1.02); box-shadow: 0 0 20px rgba(230, 184, 0, 0.4); }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .option-btn { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); transition: all 0.2s; width: 100%; text-align: left; padding: 1.25rem; border-radius: 1rem; color: #d1d5db; }
+        .option-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: #e6b800; color: #fff; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+<div id="app" class="max-w-2xl w-full">
+    <!-- ЭКРАН СТАРТА -->
+    <div id="screen-start" class="text-center py-10">
+        <h1 class="text-4xl md:text-6xl font-extrabold mb-6 leading-tight">
+            Психотип личности <br><span class="gold-gradient-text">и доход</span>
+        </h1>
+        <p class="text-gray-400 text-lg md:text-xl mb-10 max-w-lg mx-auto">
+            Узнай, через какую роль тебе легче выйти в стабильные деньги в онлайне.
+        </p>
+        <button onclick="startTest()" class="btn-primary px-12 py-5 rounded-full font-bold text-lg uppercase tracking-widest">
+            Начать тест
+        </button>
+    </div>
+
+    <!-- ЭКРАН ТЕСТА -->
+    <div id="screen-quiz" class="hidden">
+        <div class="mb-6">
+            <div class="flex justify-between text-xs uppercase tracking-widest text-gray-500 mb-2">
+                <span id="progress-text">Вопрос 1 из 10</span>
+                <span id="progress-percent">10%</span>
+            </div>
+            <div class="w-full h-1 bg-gray-800 rounded-full">
+                <div id="progress-bar" class="h-full btn-primary w-0 transition-all duration-500"></div>
+            </div>
+        </div>
+        <div class="glass p-6 md:p-8 rounded-3xl">
+            <h2 id="question-text" class="text-xl md:text-2xl font-bold mb-8 leading-snug"></h2>
+            <div id="options-container" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН РЕЗУЛЬТАТА -->
+    <div id="screen-result" class="hidden">
+        <div class="glass p-6 md:p-10 rounded-[40px] text-center border-t-2 border-t-[#e6b800]/20">
+            <h2 id="res-title" class="text-4xl font-extrabold mb-2 gold-gradient-text uppercase"></h2>
+            <p id="res-money-model" class="text-lg text-gray-300 mb-8 font-light"></p>
+            
+            <div class="text-left space-y-6 mb-10">
+                <div class="bg-white/5 p-5 rounded-2xl">
+                    <p id="res-desc" class="text-gray-300 text-sm leading-relaxed"></p>
+                </div>
+                <div id="res-directions" class="flex flex-wrap gap-2 text-[10px]"></div>
+            </div>
+
+            <div class="space-y-4">
+                <a id="wa-link" href="#" target="_blank" class="btn-primary w-full py-5 rounded-2xl font-bold uppercase text-sm tracking-wider">
+                    Записаться в WhatsApp
+                </a>
+                <button onclick="location.reload()" class="w-full bg-white/5 py-4 rounded-2xl text-xs uppercase tracking-widest text-gray-500">
+                    Пройти тест еще раз
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Чтобы начать зарабатывать, вы скорее:", o: [{t: "Посчитаю рынок и построю план", type: "strateg"}, {t: "Пойду общаться с людьми", type: "comm"}, {t: "Подумаю, как упаковать себя и смыслы", type: "creator"}, {t: "Найду инструкцию и начну делать", type: "worker"}] },
+        { q: "В работе вам важнее всего:", o: [{t: "Логика, цифры и структура", type: "strateg"}, {t: "Контакт и живое общение", type: "comm"}, {t: "Интерес, эстетика и смысл", type: "creator"}, {t: "Понятные задачи и стабильность", type: "worker"}] },
+        { q: "Ваша идеальная роль в команде:", o: [{t: "Тот, кто управляет и оптимизирует", type: "strateg"}, {t: "Тот, кто договаривается и вдохновляет", type: "comm"}, {t: "Тот, кто генерирует идеи и контент", type: "creator"}, {t: "Тот, кто надежно закрывает задачи", type: "worker"}] },
+        { q: "Что вас больше всего утомляет?", o: [{t: "Хаос и отсутствие логики", type: "strateg"}, {t: "Одиночество и работа с таблицами", type: "comm"}, {t: "Жесткие рамки и скучные шаблоны", type: "creator"}, {t: "Неопределенность и вечные перемены", type: "worker"}] },
+        { q: "Как вы принимаете решения?", o: [{t: "Анализирую все за и против", type: "strateg"}, {t: "Слушаю, что говорят другие", type: "comm"}, {t: "Доверяю интуиции и вдохновению", type: "creator"}, {t: "Опираюсь на проверенный опыт", type: "worker"}] },
+        { q: "Ваше отношение к продажам:", o: [{t: "Это математика и конверсии", type: "strateg"}, {t: "Это искусство общения и помощи", type: "comm"}, {t: "Это трансляция ценностей", type: "creator"}, {t: "Это процесс, который должен быть четким", type: "worker"}] },
+        { q: "В свободное время вы скорее:", o: [{t: "Читаете проф. литературу или планируете", type: "strateg"}, {t: "Встречаетесь с друзьями", type: "comm"}, {t: "Занимаетесь творчеством или ищете идеи", type: "creator"}, {t: "Отдыхаете в привычной обстановке", type: "worker"}] },
+        { q: "Что для вас 'успех'?", o: [{t: "Работающая система и высокий KPI", type: "strateg"}, {t: "Большое количество связей и признание", type: "comm"}, {t: "Создание чего-то уникального", type: "creator"}, {t: "Стабильный рост и порядок в делах", type: "worker"}] },
+        { q: "Если клиент недоволен, вы:", o: [{t: "Найду системную ошибку и исправлю", type: "strateg"}, {t: "Поговорю и сглажу углы", type: "comm"}, {t: "Придумаю, как улучшить продукт", type: "creator"}, {t: "Сделаю все строго по регламенту возврата", type: "worker"}] },
+        { q: "Ваш формат работы в онлайне:", o: [{t: "Управление проектами и процессами", type: "strateg"}, {t: "Звонки, переписки, продажи", type: "comm"}, {t: "Брендинг, визуализация, копирайтинг", type: "creator"}, {t: "Администрирование и поддержка", type: "worker"}] }
+    ];
+
+    const results = {
+        strateg: { title: "Стратег", money: "Деньги через системы", desc: "Вы видите мир как структуру. Вам легко дается планирование и контроль.", directions: ["HR-директор", "Project-менеджер", "Аналитик"] },
+        comm: { title: "Коммуникатор", money: "Деньги через людей", desc: "Ваша главная валюта — отношения. Вы мастерски договариваетесь о чем угодно.", directions: ["Продажи", "Account-менеджер", "Партнерства"] },
+        creator: { title: "Творец", money: "Деньги через смыслы", desc: "Вы создаете уникальный продукт. Для вас важна эстетика и глубина идеи.", directions: ["Маркетолог", "Креатор", "Контент-стратег"] },
+        worker: { title: "Исполнитель", money: "Деньги через порядок", desc: "Вы — фундамент бизнеса. Вы превращаете хаос в понятный и четкий процесс.", directions: ["Ассистент", "Администратор", "Тех. поддержка"] }
+    };
+
+    let scores = { strateg: 0, comm: 0, creator: 0, worker: 0 };
+    let currentQ = 0;
+
+    function startTest() {
+        document.getElementById('screen-start').classList.add('hidden');
+        document.getElementById('screen-quiz').classList.remove('hidden');
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const qData = questions[currentQ];
+        document.getElementById('question-text').innerText = qData.q;
+        document.getElementById('progress-text').innerText = `Вопрос ${currentQ + 1} из ${questions.length}`;
+        const progress = ((currentQ + 1) / questions.length) * 100;
+        document.getElementById('progress-bar').style.width = progress + '%';
+        document.getElementById('progress-percent').innerText = Math.round(progress) + '%';
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        qData.o.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = "option-btn";
+            btn.innerText = opt.t;
+            btn.onclick = () => {
+                scores[opt.type]++;
+                currentQ++;
+                if (currentQ < questions.length) renderQuestion();
+                else showResult();
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    function showResult() {
+        document.getElementById('screen-quiz').classList.add('hidden');
+        document.getElementById('screen-result').classList.remove('hidden');
+        const winner = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+        const res = results[winner];
+
+        document.getElementById('res-title').innerText = res.title;
+        document.getElementById('res-money-model').innerText = res.money;
+        document.getElementById('res-desc').innerText = res.desc;
+
+        const dirContainer = document.getElementById('res-directions');
+        dirContainer.innerHTML = '';
+        res.directions.forEach(d => {
+            const span = document.createElement('span');
+            span.className = "bg-white/10 px-3 py-1 rounded-full text-gray-400 border border-white/5";
+            span.innerText = d;
+            dirContainer.appendChild(span);
+        });
+
+        const waLink = document.getElementById('wa-link');
+        const msg = `Привет! Я прошел тест на психотип. Мой результат: ${res.title}. Хочу получить диагностику.`;
+        waLink.href = `https://wa.me/48537384354?text=${encodeURIComponent(msg)}`;
+    }
+</script>
+</body>
+</html>
+
